@@ -21,6 +21,7 @@ const { commit: APP_COMMIT, date: APP_COMMIT_DATE } = gitInfo()
 const v = (file: string) => `${file}?v=${APP_COMMIT}`
 
 export default defineConfig({
+  base: './',
   define: {
     __APP_COMMIT__: JSON.stringify(APP_COMMIT),
     __APP_COMMIT_DATE__: JSON.stringify(APP_COMMIT_DATE),
@@ -36,7 +37,7 @@ export default defineConfig({
       name: 'imposter-html-cache-bust',
       transformIndexHtml(html) {
         return html.replace(
-          /(href=")(\/?(?:favicon-32|icon-192|apple-touch-icon)\.png)(")/g,
+          /(href=")(\.?\/?(?:favicon-32|icon-192|apple-touch-icon)\.png)(")/g,
           `$1$2?v=${APP_COMMIT}$3`,
         )
       },
@@ -52,8 +53,8 @@ export default defineConfig({
         background_color: '#0b0d12',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: '/',
-        scope: '/',
+        start_url: './',
+        scope: './',
         lang: 'en',
         icons: [
           { src: v('icon-192.png'), sizes: '192x192', type: 'image/png' },

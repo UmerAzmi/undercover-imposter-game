@@ -7,7 +7,7 @@ let audioCtx: AudioContext | null = null
 
 function getAudio(): HTMLAudioElement {
   if (!cachedAudio) {
-    cachedAudio = new Audio('/sounds/round-end.mp3')
+    cachedAudio = new Audio(`${import.meta.env.BASE_URL}sounds/round-end.mp3`)
     cachedAudio.preload = 'auto'
   }
   return cachedAudio

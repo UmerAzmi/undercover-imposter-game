@@ -28,7 +28,7 @@ npm run preview
 
 ## Deployment
 
-The build produces a static `dist/` directory — any static host works (e.g. Cloudflare Pages, Vercel, Netlify). Simply connect your GitHub repository to deploy automatically on every push.
+Deployed automatically to GitHub Pages via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) on every push to `main`. The build outputs a static `dist/` directory configured for subpath hosting.
 
 ## Contributing words
 
