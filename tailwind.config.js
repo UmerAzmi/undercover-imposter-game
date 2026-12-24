@@ -4,17 +4,21 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: '#07090e',
-        surface: '#0d1017',
-        card: '#121620',
-        line: '#1c2230',
-        muted: '#818c9f',
+        backdrop: 'rgb(var(--bg-backdrop-rgb) / <alpha-value>)',
+        ink: 'rgb(var(--bg-ink-rgb) / <alpha-value>)',
+        surface: 'rgb(var(--bg-surface-rgb) / <alpha-value>)',
+        card: 'rgb(var(--bg-card-rgb) / <alpha-value>)',
+        elevated: 'rgb(var(--bg-elevated-rgb) / <alpha-value>)',
+        line: 'rgb(var(--border-line-rgb) / <alpha-value>)',
+        fg: 'rgb(var(--fg-rgb) / <alpha-value>)',
+        muted: 'rgb(var(--fg-muted-rgb) / <alpha-value>)',
         accent: 'rgb(var(--color-accent-rgb) / <alpha-value>)',
-        success: '#10b981',
-        danger: '#f43f5e',
+        success: 'rgb(var(--color-success-rgb) / <alpha-value>)',
+        danger: 'rgb(var(--color-danger-rgb) / <alpha-value>)',
       },
       fontFamily: {
-        sans: ['system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        display: ['"Space Grotesk"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
       },
       spacing: {
         'safe-t': 'env(safe-area-inset-top)',

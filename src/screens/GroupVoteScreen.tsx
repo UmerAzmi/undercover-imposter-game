@@ -1,16 +1,19 @@
 import { useState } from 'react'
+import { Check } from 'lucide-react'
 import { Screen } from '../components/Screen'
 import { Button } from '../components/Button'
 import { ScrollArea } from '../components/ScrollArea'
 import { useT } from '../i18n/LocaleProvider'
+import { getPlayerColor } from '../lib/playerColors'
 import { getCleanPlayerName } from '../lib/playerProfiles'
 
 type Props = {
   players: string[]
+  playerColors?: Record<string, string>
   onConfirm: (target: number) => void
 }
 
-export function GroupVoteScreen({ players, onConfirm }: Props) {
+export function GroupVoteScreen({ players, playerColors = {}, onConfirm }: Props) {
   const t = useT()
   const [selected, setSelected] = useState<number | null>(null)
 
@@ -25,9 +28,13 @@ export function GroupVoteScreen({ players, onConfirm }: Props) {
         </Button>
       }
     >
-      <div className="text-center pt-4 pb-3">
-        <p className="text-white/50 text-sm uppercase tracking-widest">{t('groupVote.title')}</p>
-        <p className="text-white/70 mt-2 max-w-sm mx-auto">{t('groupVote.prompt')}</p>
+      <div className="text-center pt-4 pb-3 shrink-0">
+        <p className="text-accent text-[11px] uppercase tracking-[0.18em] font-bold">
+          {t('groupVote.title')}
+        </p>
+        <p className="text-muted text-sm mt-2 max-w-sm mx-auto leading-relaxed">
+          {t('groupVote.prompt')}
+        </p>
       </div>
 
       <ScrollArea
@@ -36,8 +43,11 @@ export function GroupVoteScreen({ players, onConfirm }: Props) {
         className="flex-1 min-h-0"
         contentClassName="space-y-2 pb-2 pr-2"
       >
-        {players.map((name, i) => {
+        {players.map((rawName, i) => {
           const isSel = selected === i
+          const cleanName = getCleanPlayerName(rawName)
+          const color = getPlayerColor(playerColors[rawName], i)
+
           return (
             <button
               key={i}
@@ -45,11 +55,27 @@ export function GroupVoteScreen({ players, onConfirm }: Props) {
               aria-pressed={isSel}
               onClick={() => setSelected(i)}
               className={
-                `w-full text-left rounded-2xl px-4 py-4 border font-semibold press-ios-soft ` +
-                (isSel ? 'bg-accent text-ink border-accent' : 'bg-card text-white border-line')
+                `w-full text-left rounded-2xl px-4 py-3.5 border font-semibold press-ios-soft flex items-center gap-3 shadow-sm transition-all ` +
+                (isSel
+                  ? 'bg-accent/15 border-accent ring-2 ring-accent/25 text-fg'
+                  : 'bg-card text-fg border-line hover:border-muted/40')
               }
             >
-              {getCleanPlayerName(name)}
+              <span
+                className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0 shadow-sm"
+                style={{ backgroundColor: color }}
+              >
+                {cleanName.charAt(0).toUpperCase()}
+              </span>
+              <span className="flex-1 truncate text-base">{cleanName}</span>
+              <span
+                className={`h-6 w-6 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                  isSel ? 'bg-accent text-white' : 'bg-surface border border-line text-transparent'
+                }`}
+                aria-hidden="true"
+              >
+                <Check className="w-3.5 h-3.5" strokeWidth={3} />
+              </span>
             </button>
           )
         })}

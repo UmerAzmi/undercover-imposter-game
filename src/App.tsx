@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { AlertTriangle } from 'lucide-react'
 import { useInstallPrompt } from './lib/useInstallPrompt'
 import { LocaleProvider, useLocale } from './i18n/LocaleProvider'
 import { arePlayersStale, initialState, reducer } from './game/machine'
@@ -18,6 +19,7 @@ import {
 import type { CategoryWord, CustomCategory, SessionScore } from './game/types'
 import { withTransition } from './lib/navigate'
 import { applyTheme } from './lib/theme'
+import { useColorMode } from './lib/useColorMode'
 import { Button } from './components/Button'
 import { InstallToast } from './components/InstallToast'
 import { HomeScreen } from './screens/HomeScreen'
@@ -37,6 +39,7 @@ function Game() {
   const [state, dispatch] = useReducer(reducer, undefined, initialState)
   const { bundle, loadError } = useLocale()
   const install = useInstallPrompt()
+  const { colorMode, toggleColorMode } = useColorMode()
   const [showInstallToast, setShowInstallToast] = useState(true)
 
   const [customCategories, setCustomCategories] = useState<CustomCategory[]>(() => loadCustomCategories())
@@ -47,7 +50,7 @@ function Game() {
   useEffect(() => savePlayers(state.players), [state.players])
   useEffect(() => saveCategories(state.selectedCategoryIds), [state.selectedCategoryIds])
   useEffect(() => saveSettings(state.settings), [state.settings])
-  useEffect(() => applyTheme(state.settings.theme), [state.settings.theme])
+  useEffect(() => applyTheme(state.settings.theme, colorMode), [state.settings.theme, colorMode])
   useEffect(() => saveCustomCategories(customCategories), [customCategories])
   useEffect(() => savePlayerColors(playerColors), [playerColors])
 
@@ -96,11 +99,9 @@ function Game() {
 
   const handleDeleteCustomCategory = useCallback((id: string) => {
     setCustomCategories((prev) => prev.filter((c) => c.id !== id))
-    // Also deselect if currently selected
     dispatch({ type: 'toggleCategory', id })
   }, [])
 
-  // Merge built-in locale words with user custom categories
   const allWords = useMemo(() => {
     const dict: Record<string, CategoryWord[]> = { ...(bundle?.words ?? {}) }
     for (const cat of customCategories) {
@@ -109,8 +110,6 @@ function Game() {
     return dict
   }, [bundle?.words, customCategories])
 
-  // Phase changes go through View Transitions so the screen swap animates.
-  // In-place updates (toggling a category, editing a setting) skip this.
   const navigate = useCallback(
     (action: Action, direction: 'forward' | 'back' = 'forward') => {
       withTransition(direction, () => dispatch(action))
@@ -120,9 +119,14 @@ function Game() {
 
   if (loadError) {
     return (
-      <div className="flex-1 h-full flex flex-col items-center justify-center gap-4 bg-ink text-white/80 px-6 text-center">
-        <div className="text-5xl" aria-hidden>⚠️</div>
-        <p className="text-lg font-semibold">Could not load language pack.</p>
+      <div className="flex-1 h-full flex flex-col items-center justify-center gap-4 bg-ink text-fg px-6 text-center">
+        <div className="h-16 w-16 rounded-3xl bg-danger/15 border border-danger/35 text-danger flex items-center justify-center">
+          <AlertTriangle className="w-8 h-8" aria-hidden="true" />
+        </div>
+        <div className="space-y-1">
+          <p className="font-display text-lg font-bold">Could not load language pack</p>
+          <p className="text-xs text-muted">Check your connection and try reloading.</p>
+        </div>
         <div className="mt-2 w-full max-w-xs">
           <Button onClick={() => window.location.reload()}>Retry</Button>
         </div>
@@ -132,8 +136,12 @@ function Game() {
 
   if (!bundle) {
     return (
-      <div className="flex-1 h-full flex items-center justify-center bg-ink text-white/50">
-        …
+      <div className="flex-1 h-full flex flex-col items-center justify-center gap-4 bg-ink px-6">
+        <div className="w-20 h-20 rounded-3xl bg-card border border-line animate-pulse shadow-card" />
+        <div className="space-y-2 w-40">
+          <div className="h-4 rounded-full bg-card animate-pulse" />
+          <div className="h-3 w-28 mx-auto rounded-full bg-surface animate-pulse" />
+        </div>
       </div>
     )
   }
@@ -142,10 +150,9 @@ function Game() {
     case 'home':
       return (
         <HomeScreen
+          colorMode={colorMode}
+          onToggleColorMode={toggleColorMode}
           onStart={() => {
-            // Skip the player-edit step on same-day replays — names from earlier
-            // today almost certainly still apply. On a new day or with too few
-            // players we route through the players screen so the host can confirm.
             if (arePlayersStale(state)) {
               navigate({ type: 'openPlayers', origin: 'home' })
             } else {
@@ -216,6 +223,8 @@ function Game() {
           playerColors={playerColors}
           categoryCount={state.selectedCategoryIds.length}
           install={install}
+          colorMode={colorMode}
+          onToggleColorMode={toggleColorMode}
           origin={state.settingsOrigin}
           onChange={(s) => dispatch({ type: 'setSettings', settings: s })}
           onEditPlayers={() => navigate({ type: 'openPlayers', origin: 'settings' })}
@@ -305,6 +314,7 @@ function Game() {
         return (
           <GroupVoteScreen
             players={state.players}
+            playerColors={playerColors}
             onConfirm={(target) => navigate({ type: 'castGroupVote', target })}
           />
         )
@@ -316,6 +326,7 @@ function Game() {
           voterName={state.players[i]}
           voterIndex={i}
           players={state.players}
+          playerColors={playerColors}
           candidateIndices={candidates}
           onConfirm={(target) => navigate({ type: 'castVote', voter: i, target })}
         />
@@ -324,8 +335,6 @@ function Game() {
 
     case 'result': {
       if (!state.round || !state.resultMostVoted || state.resultMostVoted.length === 0) {
-        // Edge case: nobody got a vote (shouldn't happen — every voter must select).
-        // Fall back to round-end with imposter as winner.
         if (state.round) {
           const imposterNames = state.round.imposterIndices.map((idx) => state.players[idx])
           return (
@@ -395,19 +404,22 @@ function Game() {
 export default function App() {
   return (
     <LocaleProvider>
-      <div className="min-h-dvh sm:h-dvh w-full flex items-center justify-center bg-[#05070a] p-0 sm:p-4 md:p-6 overflow-hidden relative select-none">
-        {/* Ambient desktop stealth glow */}
+      <div className="min-h-dvh sm:h-dvh w-full flex items-center justify-center bg-backdrop p-0 sm:p-4 md:p-6 overflow-hidden relative select-none transition-colors duration-300">
+        {/* Ambient desktop glow */}
         <div
-          className="hidden sm:block absolute w-[550px] h-[550px] rounded-full blur-[140px] pointer-events-none opacity-20 -z-0"
+          className="hidden sm:block absolute w-[560px] h-[560px] rounded-full blur-[145px] pointer-events-none opacity-20 -z-0"
           style={{ background: 'radial-gradient(circle, var(--color-accent) 0%, transparent 70%)' }}
-          aria-hidden
+          aria-hidden="true"
         />
 
-        {/* Device frame on desktop / edge-to-edge native on mobile */}
-        <div className="w-full h-dvh sm:h-[840px] sm:max-h-[92dvh] sm:max-w-[420px] md:max-w-[440px] bg-ink text-white sm:rounded-[40px] sm:border sm:border-line sm:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.95),0_0_40px_rgba(var(--color-accent-rgb),0.07)] sm:overflow-hidden relative flex flex-col z-10">
-          {/* Subtle phone notch on desktop */}
-          <div className="hidden sm:flex items-center justify-center pt-2.5 pb-1 select-none pointer-events-none shrink-0" aria-hidden>
-            <div className="w-14 h-1 rounded-full bg-white/20" />
+        {/* Responsive app frame: edge-to-edge on mobile, sleek card frame on tablet/desktop */}
+        <div
+          className="w-full h-dvh sm:h-[850px] sm:max-h-[92dvh] sm:max-w-[440px] md:max-w-[470px] bg-ink text-fg sm:rounded-[38px] sm:border sm:border-line sm:overflow-hidden relative flex flex-col z-10 transition-colors duration-200"
+          style={{ boxShadow: 'var(--frame-shadow)' }}
+        >
+          {/* Subtle top pill on tablet/desktop */}
+          <div className="hidden sm:flex items-center justify-center pt-2.5 pb-1 select-none pointer-events-none shrink-0" aria-hidden="true">
+            <div className="w-12 h-1 rounded-full bg-line" />
           </div>
 
           <div className="flex-1 flex flex-col overflow-hidden relative app-viewport">

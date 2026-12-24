@@ -6,18 +6,49 @@
   color-scheme: dark;
   --color-accent-rgb: 244 63 94;
   --color-accent: #f43f5e;
+  --color-success-rgb: 16 185 129;
+  --color-danger-rgb: 244 63 94;
+
+  --bg-backdrop-rgb: 5 7 12;
+  --bg-ink-rgb: 9 12 20;
+  --bg-surface-rgb: 14 18 30;
+  --bg-card-rgb: 19 25 40;
+  --bg-elevated-rgb: 26 34 54;
+  --border-line-rgb: 36 46 70;
+  --fg-rgb: 244 246 251;
+  --fg-muted-rgb: 148 163 184;
+
+  --card-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.55);
+  --frame-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.92), 0 0 48px rgba(var(--color-accent-rgb), 0.1);
   --safe-t: env(safe-area-inset-top);
   --safe-b: env(safe-area-inset-bottom);
-  /* iOS-style spring-ish easing — used for nav transitions and tap feedback */
   --ios-ease: cubic-bezier(0.32, 0.72, 0, 1);
-  --nav-duration: 380ms;
+  --nav-duration: 360ms;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-success-rgb: 5 150 105;
+  --color-danger-rgb: 225 29 72;
+
+  --bg-backdrop-rgb: 233 228 220;
+  --bg-ink-rgb: 247 244 239;
+  --bg-surface-rgb: 239 234 227;
+  --bg-card-rgb: 255 255 255;
+  --bg-elevated-rgb: 245 241 236;
+  --border-line-rgb: 220 213 203;
+  --fg-rgb: 20 19 26;
+  --fg-muted-rgb: 98 96 112;
+
+  --card-shadow: 0 8px 24px -10px rgba(20, 18, 26, 0.1);
+  --frame-shadow: 0 24px 60px -16px rgba(20, 18, 26, 0.22), 0 0 44px rgba(var(--color-accent-rgb), 0.12);
 }
 
 html, body, #root {
   height: 100%;
-  background: #05070a;
-  color: #f3f4f6;
-  font-family: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif;
+  background: rgb(var(--bg-backdrop-rgb));
+  color: rgb(var(--fg-rgb));
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
@@ -51,6 +82,11 @@ button {
   .pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 0.75rem); }
   .pl-safe { padding-left: max(env(safe-area-inset-left), 0.75rem); }
   .pr-safe { padding-right: max(env(safe-area-inset-right), 0.75rem); }
+
+  .shadow-card {
+    box-shadow: var(--card-shadow);
+  }
+
   .scroll-smooth-y {
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -79,14 +115,12 @@ button {
     width: 0 !important;
     height: 0 !important;
   }
-  /* Permanently visible sleek accent pill (not big, not invisible) */
   .scroll-smooth-y::-webkit-scrollbar-thumb,
   ::-webkit-scrollbar-thumb {
-    background: rgba(var(--color-accent-rgb), 0.55);
+    background: rgba(var(--color-accent-rgb), 0.5);
     border-radius: 9999px;
     transition: background-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
   }
-  /* Illuminates fully when hovered, active, or during active scrolling */
   .scroll-smooth-y:hover::-webkit-scrollbar-thumb,
   .scroll-smooth-y:active::-webkit-scrollbar-thumb,
   .scroll-smooth-y:focus-within::-webkit-scrollbar-thumb,
@@ -96,13 +130,12 @@ button {
     box-shadow: 0 0 6px rgba(var(--color-accent-rgb), 0.5);
   }
 
-  /* Firefox support */
   @supports (-moz-appearance: none) {
     .scroll-smooth-y,
     html,
     body {
       scrollbar-width: thin;
-      scrollbar-color: rgba(var(--color-accent-rgb), 0.55) transparent;
+      scrollbar-color: rgba(var(--color-accent-rgb), 0.5) transparent;
       transition: scrollbar-color 0.2s ease-in-out;
     }
     .scroll-smooth-y:hover,
@@ -112,8 +145,6 @@ button {
     }
   }
 
-  /* Shared iOS-style tap feedback. Components keep their own colour transitions
-     and add this class for the press scale + matching easing. */
   .press-ios,
   .press-ios-soft {
     transition-property: transform, background-color, border-color, color, opacity, box-shadow;
@@ -124,29 +155,45 @@ button {
   .press-ios-soft:active:not(:disabled) { transform: scale(0.985); }
 }
 
-/* iOS-style screen transitions via the View Transitions API.
-   Forward (default): new view slides in from the right, old view drifts ~25% left + dims (parallax).
-   Back (data-nav="back"): old view slides out to the right, new view comes from the parallax-left position.
-   Falls back to a plain swap on browsers that don't support startViewTransition. */
+/* Circular View Transition wipe when switching light/dark theme */
+html[data-theme-transition="true"]::view-transition-old(root),
+html[data-theme-transition="true"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
 
-::view-transition-old(root),
-::view-transition-new(root),
-::view-transition-old(app-screen),
-::view-transition-new(app-screen) {
+html[data-theme-transition="true"]::view-transition-new(root) {
+  animation: theme-reveal 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0px at var(--theme-x, 90%) var(--theme-y, 36px));
+  }
+  to {
+    clip-path: circle(var(--theme-r, 150vmax) at var(--theme-x, 90%) var(--theme-y, 36px));
+  }
+}
+
+/* iOS-style screen transitions via the View Transitions API */
+html:not([data-theme-transition="true"])::view-transition-old(root),
+html:not([data-theme-transition="true"])::view-transition-new(root),
+html:not([data-theme-transition="true"])::view-transition-old(app-screen),
+html:not([data-theme-transition="true"])::view-transition-new(app-screen) {
   animation-duration: var(--nav-duration);
   animation-timing-function: var(--ios-ease);
   animation-fill-mode: both;
 }
 
-::view-transition-old(root),
-::view-transition-old(app-screen) { animation-name: ios-slide-out-left; }
-::view-transition-new(root),
-::view-transition-new(app-screen) { animation-name: ios-slide-in-right; }
+html:not([data-theme-transition="true"])::view-transition-old(root),
+html:not([data-theme-transition="true"])::view-transition-old(app-screen) { animation-name: ios-slide-out-left; }
+html:not([data-theme-transition="true"])::view-transition-new(root),
+html:not([data-theme-transition="true"])::view-transition-new(app-screen) { animation-name: ios-slide-in-right; }
 
-html[data-nav="back"]::view-transition-old(root),
-html[data-nav="back"]::view-transition-old(app-screen) { animation-name: ios-slide-out-right; }
-html[data-nav="back"]::view-transition-new(root),
-html[data-nav="back"]::view-transition-new(app-screen) { animation-name: ios-slide-in-left; }
+html[data-nav="back"]:not([data-theme-transition="true"])::view-transition-old(root),
+html[data-nav="back"]:not([data-theme-transition="true"])::view-transition-old(app-screen) { animation-name: ios-slide-out-right; }
+html[data-nav="back"]:not([data-theme-transition="true"])::view-transition-new(root),
+html[data-nav="back"]:not([data-theme-transition="true"])::view-transition-new(app-screen) { animation-name: ios-slide-in-left; }
 
 @keyframes ios-slide-in-right {
   from { transform: translateX(100%); }
@@ -165,10 +212,7 @@ html[data-nav="back"]::view-transition-new(app-screen) { animation-name: ios-sli
   to   { transform: translateX(100%); }
 }
 
-/* Round-timer wave fill — two sine-wave SVG layers drift across the surface
-   while the parent container's height ticks up to fake a glass filling.
-   Each wave SVG is twice the container width, sliding by exactly -50% so the
-   loop is seamless. */
+/* Round-timer wave fill */
 @keyframes play-wave-drift {
   from { transform: translateX(0); }
   to   { transform: translateX(-50%); }
@@ -180,7 +224,7 @@ html[data-nav="back"]::view-transition-new(app-screen) { animation-name: ios-sli
   top: 0;
   width: 200%;
   height: 1.5rem;
-  margin-top: -1px; /* seal hairline gap with the body fill below */
+  margin-top: -1px;
   transform-origin: 0 0;
   will-change: transform;
 }
@@ -191,25 +235,13 @@ html[data-nav="back"]::view-transition-new(app-screen) { animation-name: ios-sli
   animation: play-wave-drift 4s linear infinite;
 }
 
-/* Install toast: subtle slide-up entrance from below the safe-area. */
-@keyframes install-toast-in {
-  from { transform: translateY(120%); opacity: 0; }
-  to   { transform: translateY(0); opacity: 1; }
-}
-.install-toast {
-  animation: install-toast-in 380ms var(--ios-ease) both;
-}
-
-/* Reduced motion: drop view transitions, the press-scale feedback, and the
-   round-timer fill animation. Smooth scrolling falls back to the default. */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root),
   ::view-transition-new(root) {
-    animation: none;
+    animation: none !important;
   }
   html { scroll-behavior: auto; }
   .press-ios:active:not(:disabled),
   .press-ios-soft:active:not(:disabled) { transform: none; }
   .play-wave { animation: none !important; }
-  .install-toast { animation: none; }
 }

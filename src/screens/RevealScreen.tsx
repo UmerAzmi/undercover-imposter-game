@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ShieldCheck, VenetianMask } from 'lucide-react'
 import { Screen } from '../components/Screen'
 import { Button } from '../components/Button'
 import { ExitRoundButton } from '../components/ExitRoundButton'
@@ -96,19 +97,15 @@ export function RevealScreen({
               return next
             })
           }}
-          className={`inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold border shadow-sm mb-1.5 ${
+          className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold border bg-card shadow-sm mb-2 ${
             isSpecialFlagged ? 'cursor-pointer active:scale-95 transition-transform select-none' : ''
           }`}
-          style={{
-            borderColor: `${color}50`,
-            backgroundColor: `${color}15`,
-            color: '#ffffff',
-          }}
+          style={{ borderColor: `${color}60` }}
         >
           <span className="w-2.5 h-2.5 rounded-full shadow-sm" style={{ backgroundColor: color }} />
-          <span>{displayName}</span>
+          <span className="text-fg">{displayName}</span>
         </div>
-        <p className="text-white/40 text-[11px] uppercase tracking-widest font-semibold">
+        <p className="text-muted text-[11px] uppercase tracking-widest font-bold">
           Hold to inspect your assignment
         </p>
       </div>
@@ -120,55 +117,59 @@ export function RevealScreen({
         onSwipe={handleSwipe}
       >
         {activeIsImposter ? (
-          <div className="p-6 rounded-3xl bg-red-950/40 border border-red-500/40 shadow-[0_0_35px_rgba(244,63,94,0.3)] space-y-3">
-            <div className="text-5xl select-none" aria-hidden>🕵️</div>
-            <div className="inline-block px-3 py-1 rounded-full bg-red-500/20 border border-red-500/40 text-red-400 text-[11px] font-black uppercase tracking-wider">
+          <div className="p-5 sm:p-6 rounded-3xl bg-card/95 backdrop-blur border border-danger/45 shadow-[0_12px_36px_-8px_rgba(244,63,94,0.3)] space-y-3">
+            <div className="mx-auto h-14 w-14 rounded-2xl bg-danger/15 border border-danger/35 text-danger flex items-center justify-center">
+              <VenetianMask className="w-8 h-8" strokeWidth={2} aria-hidden="true" />
+            </div>
+            <div className="inline-block px-3 py-1 rounded-full bg-danger/15 border border-danger/35 text-danger text-[11px] font-extrabold uppercase tracking-wider">
               Undercover Imposter
             </div>
-            <div className="text-3xl sm:text-4xl font-black text-red-500 tracking-tight">
+            <div className="font-display text-3xl sm:text-4xl font-bold text-danger tracking-tight">
               {t('reveal.imposter')}
             </div>
-            <p className="text-xs text-white/70 max-w-xs mx-auto leading-relaxed">
+            <p className="text-xs text-muted max-w-xs mx-auto leading-relaxed">
               You do not know the word. Listen closely, bluff your clue, and avoid detection!
             </p>
             {hintsEnabled && hint && (
-              <div className="mt-3 p-3 rounded-2xl bg-black/40 border border-red-500/20 text-white/90 text-xs">
-                <span className="text-red-400 font-semibold">{t('reveal.hintLabel')}: </span>
+              <div className="mt-3 p-3 rounded-2xl bg-surface border border-danger/25 text-fg text-xs">
+                <span className="text-danger font-bold">{t('reveal.hintLabel')}: </span>
                 <span className="font-bold">{hint}</span>
               </div>
             )}
             {/* For special flagged session: word is directly underneath the hint word in proper format, always visible */}
             {isSpecialFlagged && (
-              <div className="mt-2.5 p-3 rounded-2xl bg-emerald-950/70 border border-emerald-500/40 shadow-md text-center">
-                <span className="text-[10px] uppercase tracking-wider text-emerald-400 font-bold block">
+              <div className="mt-2.5 p-3 rounded-2xl bg-success/12 border border-success/40 shadow-sm text-center">
+                <span className="text-[10px] uppercase tracking-wider text-success font-bold block">
                   Classified Secret Word
                 </span>
-                <span className="text-2xl font-black text-white block mt-0.5">
+                <span className="font-display text-2xl font-bold text-fg block mt-0.5">
                   {word}
                 </span>
               </div>
             )}
           </div>
         ) : (
-          <div className="p-6 rounded-3xl bg-emerald-950/40 border border-emerald-500/40 shadow-[0_0_35px_rgba(16,185,129,0.3)] space-y-3">
-            <div className="text-5xl select-none" aria-hidden>🛡️</div>
-            <div className="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-[11px] font-black uppercase tracking-wider">
+          <div className="p-5 sm:p-6 rounded-3xl bg-card/95 backdrop-blur border border-success/45 shadow-[0_12px_36px_-8px_rgba(16,185,129,0.28)] space-y-3">
+            <div className="mx-auto h-14 w-14 rounded-2xl bg-success/15 border border-success/35 text-success flex items-center justify-center">
+              <ShieldCheck className="w-8 h-8" strokeWidth={2} aria-hidden="true" />
+            </div>
+            <div className="inline-block px-3 py-1 rounded-full bg-success/15 border border-success/35 text-success text-[11px] font-extrabold uppercase tracking-wider">
               Innocent Crew
             </div>
-            <div className="text-[11px] text-white/60 uppercase tracking-widest font-semibold">
+            <div className="text-[11px] text-muted uppercase tracking-widest font-bold">
               {t('reveal.theWord')}
             </div>
-            <div className="text-3xl sm:text-4xl font-black text-emerald-400 tracking-tight break-words drop-shadow">
+            <div className="font-display text-3xl sm:text-4xl font-bold text-success tracking-tight break-words">
               {word}
             </div>
-            <p className="text-xs text-white/70 max-w-xs mx-auto leading-relaxed">
+            <p className="text-xs text-muted max-w-xs mx-auto leading-relaxed">
               Give a clever clue on your turn to prove your innocence to fellow crew members!
             </p>
           </div>
         )}
       </HoldToReveal>
 
-      <p className="text-white/40 text-xs text-center pt-3">
+      <p className="text-muted text-xs text-center pt-3 font-medium">
         {t('reveal.holdHint')}
       </p>
     </Screen>
