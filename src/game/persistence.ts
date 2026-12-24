@@ -97,7 +97,7 @@ function clampNumber(value: unknown, fallback: number, min: number, max: number)
   return Math.max(min, Math.min(max, Math.round(value)))
 }
 
-// Pre-migration default — anything else stored is treated as a deliberate
+// Pre-migration default - anything else stored is treated as a deliberate
 // host override so we don't trample existing custom round lengths.
 const LEGACY_DEFAULT_ROUND_SECONDS = 180
 const VALID_THEMES = new Set<ThemeColor>([

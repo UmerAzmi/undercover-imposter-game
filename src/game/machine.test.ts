@@ -360,7 +360,7 @@ describe('castGroupVote', () => {
   })
 })
 
-describe('castVote — invariant guards', () => {
+describe('castVote - invariant guards', () => {
   it('rejects a vote whose voter index is not the current cursor', () => {
     const s = withRound(withPlayers('A', 'B', 'C'))
     const next = reducer(s, { type: 'castVote', voter: 2, target: 1 })
@@ -390,7 +390,7 @@ describe('castVote — invariant guards', () => {
   })
 })
 
-describe('castVote — round outcomes', () => {
+describe('castVote - round outcomes', () => {
   it('advances cursor and stays on voteHandoff while votes remain', () => {
     const s = withRound(withPlayers('A', 'B', 'C'))
     const s1 = reducer(s, { type: 'castVote', voter: 0, target: 1 })
@@ -489,7 +489,7 @@ describe('abortRound', () => {
     expect(next.resultMostVoted).toBeNull()
     expect(next.winner).toBeNull()
     expect(next.cursor).toBe(0)
-    // Player list and settings survive — only the round is cancelled.
+    // Player list and settings survive - only the round is cancelled.
     expect(next.players).toEqual(['A', 'B', 'C'])
   })
 

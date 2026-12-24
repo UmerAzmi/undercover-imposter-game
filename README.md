@@ -5,7 +5,7 @@ A single-device "find the undercover imposter" social deduction party game built
 Installable as a PWA, fully offline once loaded. No tracking, no analytics, no accounts; everything runs client-side and nothing ever leaves the device (player names, custom categories, scores, and settings live in `localStorage`).
 
 <p align="center">
-  <img src="docs/screenshots.png" alt="Imposter — home, categories, settings, and a round in progress" width="900">
+  <img src="docs/screenshots.png" alt="Imposter - home, categories, settings, and a round in progress" width="900">
 </p>
 
 ## Stack
@@ -32,7 +32,7 @@ Deployed automatically to GitHub Pages via [`.github/workflows/deploy.yml`](.git
 
 ## Contributing words
 
-Word lists live as JSON in [`src/locales/<locale>/words/`](src/locales). To add or edit content, no code changes are needed — just edit the JSON.
+Word lists live as JSON in [`src/locales/<locale>/words/`](src/locales). To add or edit content, no code changes are needed - just edit the JSON.
 
 To add a new language, drop a folder next to `nl-BE/` and `en/` mirroring its structure, then add the locale code to `AVAILABLE_LOCALES` in [`src/i18n/locales.ts`](src/i18n/locales.ts).
 

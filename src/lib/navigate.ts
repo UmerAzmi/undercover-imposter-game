@@ -12,7 +12,7 @@ type DocumentWithVT = Document & {
  *
  * Falls back to a plain synchronous update on browsers without the API and on
  * any transition-start failure (e.g. rapid taps that fire a second transition
- * while the first is still in-flight — Chrome/Safari throws a DOMException
+ * while the first is still in-flight - Chrome/Safari throws a DOMException
  * there). In every code path the dispatch must run, otherwise the user is
  * stuck on a screen whose handler appeared to do nothing.
  */

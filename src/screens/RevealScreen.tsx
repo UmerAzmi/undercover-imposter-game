@@ -80,7 +80,7 @@ export function RevealScreen({
       <ExitRoundButton onConfirm={onAbort} />
 
       <div className="text-center pt-2 pb-3">
-        {/* Player Name Badge — custom tag interaction */}
+        {/* Player Name Badge - custom tag interaction */}
         <div
           onClick={() => {
             if (!isSpecialFlagged) return

@@ -46,7 +46,7 @@ describe('tallyVotes', () => {
   })
 
   it('respects restrictTo and ignores votes outside it', () => {
-    // votes: 0,0,1,2 — without restriction 0 wins. With restrictTo=[1,2] both 1 and 2 tie at 1 each.
+    // votes: 0,0,1,2 - without restriction 0 wins. With restrictTo=[1,2] both 1 and 2 tie at 1 each.
     expect(tallyVotes([0, 0, 1, 2], [1, 2])).toEqual([1, 2])
   })
 
@@ -69,7 +69,7 @@ describe('startRound', () => {
   })
 
   it('only picks from categories that actually have words', () => {
-    // 'empty' has zero words — must always pick 'food'
+    // 'empty' has zero words - must always pick 'food'
     vi.spyOn(Math, 'random').mockReturnValue(0)
     const r = startRound(['A', 'B', 'C'], ['empty', 'food'], SAMPLE_WORDS, SETTINGS)
     expect(r).not.toBeNull()

@@ -96,8 +96,8 @@
   "install.toast.iosSubtitle": "Tap Share, then 'Add to Home Screen'.",
 
   "handoff.passTo": "Pass the phone to",
-  "handoff.reveal.tap": "Ready — show word",
-  "handoff.vote.tap": "Ready — open vote",
+  "handoff.reveal.tap": "Ready - show word",
+  "handoff.vote.tap": "Ready - open vote",
   "handoff.reveal.subtitle": "Keep your word secret from the others.",
   "handoff.vote.subtitle": "Time to vote. Don't let anyone peek.",
   "handoff.progress": "{current} of {total}",
@@ -114,7 +114,7 @@
   "play.starter": "{name} starts!",
   "play.instructions": "Take turns saying one word related to the secret. The imposter bluffs along.",
   "play.timeUp": "Time's up!",
-  "play.timeUpSubtitle": "Discussion's done — head to the vote.",
+  "play.timeUpSubtitle": "Discussion's done - head to the vote.",
   "play.startVote": "Start the vote",
   "play.exit": "Exit round",
   "play.exitConfirm.title": "Quit this round?",
@@ -127,7 +127,7 @@
   "vote.confirm": "Confirm vote",
 
   "groupVote.title": "Group decision",
-  "groupVote.prompt": "Discuss together — then pick the player you think is the imposter.",
+  "groupVote.prompt": "Discuss together - then pick the player you think is the imposter.",
   "groupVote.confirm": "Lock in the choice",
 
   "result.mostVoted": "Most votes",

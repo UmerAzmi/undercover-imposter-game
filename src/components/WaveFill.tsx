@@ -1,5 +1,5 @@
 type Props = {
-  /** 0..100 — height of the fill as a percentage of the container. */
+  /** 0..100 - height of the fill as a percentage of the container. */
   percent: number
   /** Smoothing for the height update between progress ticks. Default 300ms. */
   transitionMs?: number

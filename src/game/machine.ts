@@ -144,7 +144,7 @@ export function reducer(state: GameState, action: Action): GameState {
     }
 
     case 'finishPlay':
-      // Group mode skips per-player handoffs — the discussion already happened
+      // Group mode skips per-player handoffs - the discussion already happened
       // out loud, so the group makes one collective pick on a shared screen.
       if (state.settings.voteMode === 'group') {
         return { ...state, phase: 'vote', cursor: 0 }
@@ -171,7 +171,7 @@ export function reducer(state: GameState, action: Action): GameState {
 
       const top = tallyVotes(round.votes, round.tieRevoteAmong)
 
-      // Nobody got a vote (defensive — shouldn't happen since every voter must select)
+      // Nobody got a vote (defensive - shouldn't happen since every voter must select)
       if (top.length === 0) {
         return { ...state, round, resultMostVoted: [], winner: 'imposter', phase: 'result' }
       }

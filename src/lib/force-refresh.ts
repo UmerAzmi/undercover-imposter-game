@@ -12,7 +12,7 @@ export async function forceRefresh(): Promise<void> {
       await Promise.all(regs.map((r) => r.unregister().catch(() => false)))
     }
   } catch {
-    /* ignore — still reload below */
+    /* ignore - still reload below */
   }
   try {
     if ('caches' in window) {
@@ -20,7 +20,7 @@ export async function forceRefresh(): Promise<void> {
       await Promise.all(keys.map((k) => caches.delete(k).catch(() => false)))
     }
   } catch {
-    /* ignore — still reload below */
+    /* ignore - still reload below */
   }
   const url = new URL(window.location.href)
   url.searchParams.set('_r', Date.now().toString())

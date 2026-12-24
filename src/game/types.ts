@@ -16,7 +16,7 @@ export type Settings = {
   hintsEnabled: boolean
   /**
    * 'individual' (default): each player privately votes. Ties trigger a runoff.
-   * 'group': a single collective decision — anyone taps the suspect, group confirms.
+   * 'group': a single collective decision - anyone taps the suspect, group confirms.
    */
   voteMode: VoteMode
   soundEnabled: boolean
